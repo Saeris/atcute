@@ -167,6 +167,21 @@ const docs: Record<string, t.LexiconDoc> = build({
 			},
 		}),
 		document({
+			id: 'com.example.range',
+			defs: {
+				main: {
+					type: 'record',
+					record: object({
+						properties: {
+							byteStart: integer({ minimum: 0 }),
+							delta: integer({ minimum: -10 }),
+							ceiling: integer({ maximum: 10 }),
+						},
+					}),
+				},
+			},
+		}),
+		document({
 			id: 'com.example.nullable',
 			defs: {
 				main: {
@@ -435,6 +450,23 @@ describe('RecordValidator', () => {
 					},
 				}),
 			).toThrow();
+		});
+
+		test('enforces integer minimums of 0 or below', () => {
+			const validator = new RecordValidator(docs, 'com.example.range');
+
+			expect(
+				validator.is({ key: null, object: { $type: 'com.example.range', byteStart: 0, delta: -10 } }),
+			).toBe(true);
+			expect(validator.is({ key: null, object: { $type: 'com.example.range', byteStart: -5 } })).toBe(false);
+			expect(validator.is({ key: null, object: { $type: 'com.example.range', delta: -11 } })).toBe(false);
+		});
+
+		test('leaves the integer minimum open when only a maximum is declared', () => {
+			const validator = new RecordValidator(docs, 'com.example.range');
+
+			expect(validator.is({ key: null, object: { $type: 'com.example.range', ceiling: -5 } })).toBe(true);
+			expect(validator.is({ key: null, object: { $type: 'com.example.range', ceiling: 11 } })).toBe(false);
 		});
 
 		test('throws when array is empty but minLength is 1', () => {
