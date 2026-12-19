@@ -856,6 +856,23 @@ describe(`constraints`, () => {
 				expect(result.issues).toEqual([{ code: 'invalid_integer_range', min: 6, max: 12, path: [] }]);
 			}
 		});
+
+		it(`describes ranges with a minimum of 0 or below`, () => {
+			const cases = [
+				{ constraint: v.integerRange(0), input: -1, message: `of at least 0` },
+				{ constraint: v.integerRange(-5), input: -6, message: `of at least -5` },
+				{ constraint: v.integerRange(0, 10), input: -1, message: `between 0 and 10` },
+				{ constraint: v.integerRange(-Infinity, 10), input: 11, message: `of at most 10` },
+				{ constraint: v.integerRange(0, 0), input: 1, message: `of exactly 0` },
+			];
+
+			for (const { constraint, input, message } of cases) {
+				const result = v.safeParse(v.constrain(v.integer(), [constraint]), input);
+
+				assert(!result.ok, `expected validation issue`);
+				expect(result.message).toBe(`invalid_integer_range at . (expected an integer ${message})`);
+			}
+		});
 	});
 
 	describe(`string`, () => {
