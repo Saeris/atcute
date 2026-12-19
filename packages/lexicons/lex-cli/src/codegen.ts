@@ -834,11 +834,14 @@ const generateType = (
 		case 'integer': {
 			const pipe: string[] = [];
 
-			if ((spec.minimum ?? 0) > 0 || spec.maximum !== undefined) {
+			// unlike lengths, integers can be negative, so a minimum of 0 or below still constrains
+			if (spec.minimum !== undefined || spec.maximum !== undefined) {
+				const min = spec.minimum !== undefined ? lit(spec.minimum) : '-Infinity';
+
 				if (spec.maximum === undefined) {
-					pipe.push(`${PURE} v.integerRange(${lit(spec.minimum ?? 0)})`);
+					pipe.push(`${PURE} v.integerRange(${min})`);
 				} else {
-					pipe.push(`${PURE} v.integerRange(${lit(spec.minimum ?? 0)}, ${lit(spec.maximum)})`);
+					pipe.push(`${PURE} v.integerRange(${min}, ${lit(spec.maximum)})`);
 				}
 			}
 
